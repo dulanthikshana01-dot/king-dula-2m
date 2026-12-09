@@ -391,6 +391,7 @@ fun StatusCard(
                     }
                 }
         ) {
+            // KING DULA 2M banner artwork behind the live server status details.
             Image(
                 painter = painterResource(R.drawable.king_dula_banner),
                 contentDescription = null,
