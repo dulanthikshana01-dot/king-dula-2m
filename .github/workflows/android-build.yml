@@ -1,0 +1,63 @@
+name: Build KING DULA 2M APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build Android APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source and API submodule
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: oracle
+          java-version: '21'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+
+      - name: Install Android SDK packages
+        run: |
+          sdkmanager "platforms;android-36" "build-tools;36.0.0" "ndk;29.0.14206865"
+
+      - name: Create temporary CI signing key
+        run: |
+          keytool -genkeypair -v \
+            -keystore "$RUNNER_TEMP/ci-debug.jks" \
+            -storepass "ci-build-password" \
+            -keypass "ci-build-password" \
+            -alias "ci-build" \
+            -dname "CN=KING DULA 2M, OU=CI, O=KING DULA 2M, L=Colombo, S=Western, C=LK" \
+            -keyalg RSA -keysize 2048 -validity 10000
+          printf '%s\n' \
+            "signing.storeFile=$RUNNER_TEMP/ci-debug.jks" \
+            "signing.storePassword=ci-build-password" \
+            "signing.keyAlias=ci-build" \
+            "signing.keyPassword=ci-build-password" \
+            > local.properties
+
+      - name: Build debug APK
+        run: |
+          chmod +x ./gradlew
+          ./gradlew --no-daemon :manager:assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: KING-DULA-2M-APK
+          path: manager/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14
