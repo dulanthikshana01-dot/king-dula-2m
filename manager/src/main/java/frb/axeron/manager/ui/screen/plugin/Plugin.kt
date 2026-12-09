@@ -378,6 +378,8 @@ fun ItemPreview() {
         onUpdate = {},
         onClick = {},
         expanded = false,
+        isPinned = false,
+        onPinToggle = {},
         onExpandToggle = {},
     )
 }
